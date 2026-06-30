@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Replaced HTTPoison with Finch as the HTTP client
+
 ## v0.2.7 - 2021-09-03
 
 - Bumped httpoison and cachex to eliminate deprecation warnings

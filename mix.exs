@@ -9,7 +9,7 @@ defmodule GeoIP.Mixfile do
       app: :geoip,
       version: @version,
       name: "GeoIP",
-      elixir: "~> 1.3",
+      elixir: "~> 1.15",
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
       deps: deps(),
@@ -29,7 +29,7 @@ defmodule GeoIP.Mixfile do
 
   defp deps do
     [
-      {:httpoison, "~> 2.1"},
+      {:finch, "~> 0.19"},
       {:jason, "~> 1.1"},
       {:cachex, "~> 3.3"},
       {:ex_doc, ">= 0.0.0", only: :dev, runtime: false},

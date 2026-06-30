@@ -30,6 +30,7 @@ defmodule GeoIP do
 
   def start(_type, _args) do
     children = [
+      {Finch, name: GeoIP.Finch},
       {
         Cachex,
         name: :geoip_lookup_cache,

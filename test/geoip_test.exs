@@ -114,9 +114,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a valid IP address as string" do
-      with_mock(HTTPoison,
-        get: fn @freegeoip_test_ip_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @freegeoip_response_body}}
+      with_mock(Finch,
+        build: fn :get, @freegeoip_test_ip_url -> {:ok, @freegeoip_test_ip_url} end,
+        request: fn @freegeoip_test_ip_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @freegeoip_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup("192.30.253.113")
@@ -126,9 +127,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a valid IP address as tuple" do
-      with_mock(HTTPoison,
-        get: fn @freegeoip_test_ip_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @freegeoip_response_body}}
+      with_mock(Finch,
+        build: fn :get, @freegeoip_test_ip_url -> {:ok, @freegeoip_test_ip_url} end,
+        request: fn @freegeoip_test_ip_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @freegeoip_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup({192, 30, 253, 113})
@@ -138,9 +140,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a `conn` struct" do
-      with_mock(HTTPoison,
-        get: fn @freegeoip_test_ip_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @freegeoip_response_body}}
+      with_mock(Finch,
+        build: fn :get, @freegeoip_test_ip_url -> {:ok, @freegeoip_test_ip_url} end,
+        request: fn @freegeoip_test_ip_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @freegeoip_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup(%{remote_ip: {192, 30, 253, 113}})
@@ -150,9 +153,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a valid host name" do
-      with_mock(HTTPoison,
-        get: fn @freegeoip_test_host_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @freegeoip_response_body}}
+      with_mock(Finch,
+        build: fn :get, @freegeoip_test_host_url -> {:ok, @freegeoip_test_host_url} end,
+        request: fn @freegeoip_test_host_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @freegeoip_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup("github.com")
@@ -162,9 +166,12 @@ defmodule GeoIPTest do
     end
 
     test "returns error when given a invalid IP address" do
-      with_mock(HTTPoison,
-        get: fn "https://freegeoip.net/json/8.8" ->
-          {:ok, %HTTPoison.Response{status_code: 404, body: "404 page not found"}}
+      with_mock(Finch,
+        build: fn :get, "https://freegeoip.net/json/8.8" ->
+          {:ok, "https://freegeoip.net/json/8.8"}
+        end,
+        request: fn "https://freegeoip.net/json/8.8", GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 404, body: "404 page not found"}}
         end
       ) do
         {:error, _} = GeoIP.lookup("8.8")
@@ -172,9 +179,12 @@ defmodule GeoIPTest do
     end
 
     test "returns error when given a invalid hostname" do
-      with_mock(HTTPoison,
-        get: fn "https://freegeoip.net/json/invalidhost" ->
-          {:ok, %HTTPoison.Response{status_code: 404, body: "404 page not found"}}
+      with_mock(Finch,
+        build: fn :get, "https://freegeoip.net/json/invalidhost" ->
+          {:ok, "https://freegeoip.net/json/invalidhost"}
+        end,
+        request: fn "https://freegeoip.net/json/invalidhost", GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 404, body: "404 page not found"}}
         end
       ) do
         {:error, _} = GeoIP.lookup("invalidhost")
@@ -184,9 +194,12 @@ defmodule GeoIPTest do
     test "returns error when a non-JSON response is received" do
       for status <- [200, 400, 404, 500] do
         html = "<html><body>Error!</body>"
-        mock_response = {:ok, %HTTPoison.Response{status_code: status, body: html}}
+        mock_response = {:ok, %Finch.Response{status: status, body: html}}
 
-        with_mock(HTTPoison, get: fn _ -> mock_response end) do
+        with_mock(Finch,
+          build: fn :get, _url -> {:ok, :mocked_url} end,
+          request: fn :mocked_url, GeoIP.Finch, [] -> mock_response end
+        ) do
           {:error, _} = GeoIP.lookup("github.com")
         end
       end
@@ -274,9 +287,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a valid IP address as string" do
-      with_mock(HTTPoison,
-        get: fn @ipstack_test_ip_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @ipstack_response_body}}
+      with_mock(Finch,
+        build: fn :get, @ipstack_test_ip_url -> {:ok, @ipstack_test_ip_url} end,
+        request: fn @ipstack_test_ip_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @ipstack_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup("192.30.253.113")
@@ -286,9 +300,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a valid IP address as tuple" do
-      with_mock(HTTPoison,
-        get: fn @ipstack_test_ip_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @ipstack_response_body}}
+      with_mock(Finch,
+        build: fn :get, @ipstack_test_ip_url -> {:ok, @ipstack_test_ip_url} end,
+        request: fn @ipstack_test_ip_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @ipstack_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup({192, 30, 253, 113})
@@ -298,9 +313,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a `conn` struct" do
-      with_mock(HTTPoison,
-        get: fn @ipstack_test_ip_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @ipstack_response_body}}
+      with_mock(Finch,
+        build: fn :get, @ipstack_test_ip_url -> {:ok, @ipstack_test_ip_url} end,
+        request: fn @ipstack_test_ip_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @ipstack_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup(%{remote_ip: {192, 30, 253, 113}})
@@ -310,9 +326,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a valid host name" do
-      with_mock(HTTPoison,
-        get: fn @ipstack_test_host_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @ipstack_response_body}}
+      with_mock(Finch,
+        build: fn :get, @ipstack_test_host_url -> {:ok, @ipstack_test_host_url} end,
+        request: fn @ipstack_test_host_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @ipstack_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup("github.com")
@@ -322,9 +339,12 @@ defmodule GeoIPTest do
     end
 
     test "returns error when given a invalid IP address" do
-      with_mock(HTTPoison,
-        get: fn "https://api.ipstack.com/8.8?access_key=ipstack-api-key" ->
-          {:ok, %HTTPoison.Response{status_code: 404, body: "404 page not found"}}
+      with_mock(Finch,
+        build: fn :get, "https://api.ipstack.com/8.8?access_key=ipstack-api-key" ->
+          {:ok, "https://api.ipstack.com/8.8?access_key=ipstack-api-key"}
+        end,
+        request: fn "https://api.ipstack.com/8.8?access_key=ipstack-api-key", GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 404, body: "404 page not found"}}
         end
       ) do
         {:error, _} = GeoIP.lookup("8.8")
@@ -332,9 +352,14 @@ defmodule GeoIPTest do
     end
 
     test "returns error when given a invalid hostname" do
-      with_mock(HTTPoison,
-        get: fn "https://api.ipstack.com/invalidhost?access_key=ipstack-api-key" ->
-          {:ok, %HTTPoison.Response{status_code: 404, body: "404 page not found"}}
+      with_mock(Finch,
+        build: fn :get, "https://api.ipstack.com/invalidhost?access_key=ipstack-api-key" ->
+          {:ok, "https://api.ipstack.com/invalidhost?access_key=ipstack-api-key"}
+        end,
+        request: fn "https://api.ipstack.com/invalidhost?access_key=ipstack-api-key",
+                    GeoIP.Finch,
+                    [] ->
+          {:ok, %Finch.Response{status: 404, body: "404 page not found"}}
         end
       ) do
         {:error, _} = GeoIP.lookup("invalidhost")
@@ -378,9 +403,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a valid IP address as string" do
-      with_mock(HTTPoison,
-        get: fn @ipinfo_test_ip_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @ipinfo_response_body}}
+      with_mock(Finch,
+        build: fn :get, @ipinfo_test_ip_url -> {:ok, @ipinfo_test_ip_url} end,
+        request: fn @ipinfo_test_ip_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @ipinfo_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup("192.30.253.113")
@@ -390,9 +416,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a valid IP address as tuple" do
-      with_mock(HTTPoison,
-        get: fn @ipinfo_test_ip_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @ipinfo_response_body}}
+      with_mock(Finch,
+        build: fn :get, @ipinfo_test_ip_url -> {:ok, @ipinfo_test_ip_url} end,
+        request: fn @ipinfo_test_ip_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @ipinfo_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup({192, 30, 253, 113})
@@ -402,9 +429,10 @@ defmodule GeoIPTest do
     end
 
     test "returns location when given a `conn` struct" do
-      with_mock(HTTPoison,
-        get: fn @ipinfo_test_ip_url ->
-          {:ok, %HTTPoison.Response{status_code: 200, body: @ipinfo_response_body}}
+      with_mock(Finch,
+        build: fn :get, @ipinfo_test_ip_url -> {:ok, @ipinfo_test_ip_url} end,
+        request: fn @ipinfo_test_ip_url, GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 200, body: @ipinfo_response_body}}
         end
       ) do
         {:ok, location} = GeoIP.lookup(%{remote_ip: {192, 30, 253, 113}})
@@ -414,9 +442,12 @@ defmodule GeoIPTest do
     end
 
     test "returns error when given a invalid IP address" do
-      with_mock(HTTPoison,
-        get: fn "https://ipinfo.io/8.8/json?token=ipinfo-api-key" ->
-          {:ok, %HTTPoison.Response{status_code: 404, body: "404 page not found"}}
+      with_mock(Finch,
+        build: fn :get, "https://ipinfo.io/8.8/json?token=ipinfo-api-key" ->
+          {:ok, "https://ipinfo.io/8.8/json?token=ipinfo-api-key"}
+        end,
+        request: fn "https://ipinfo.io/8.8/json?token=ipinfo-api-key", GeoIP.Finch, [] ->
+          {:ok, %Finch.Response{status: 404, body: "404 page not found"}}
         end
       ) do
         {:error, _} = GeoIP.lookup("8.8")
